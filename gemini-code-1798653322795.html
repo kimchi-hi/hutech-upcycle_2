@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HUTECH Upcycle Hub - Tái chế nhựa thông minh</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #10b981;
+      --bg: #f0fdf4;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 40px; }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      padding: 24px 16px 32px;
+      text-align: center;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+    }
+    header h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    header p { font-size: 0.92rem; opacity: 0.95; max-width: 520px; margin: 0 auto; }
+    .container { max-width: 720px; margin: -20px auto 0; padding: 0 14px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.08);
+      border: 1px solid var(--border);
+    }
+    .stat-val { font-size: 1.35rem; font-weight: 700; color: var(--primary); }
+    .stat-lbl { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--border);
+    }
+    .card h2 { font-size: 1.1rem; color: var(--primary-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin: 10px 0 4px; }
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary-dark); }
+    .msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .msg.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .msg.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+    .calc-result {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.92rem;
+    }
+    .point {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .point:last-child { margin-bottom: 0; }
+    .point h3 { font-size: 0.95rem; color: var(--text); }
+    .point p { font-size: 0.82rem; color: var(--muted); }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .history-list { list-style: none; font-size: 0.86rem; color: var(--muted); }
+    .history-list li { padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
+    footer { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>HUTECH Upcycle Hub</h1>
+    <p>Thu gom ly nhựa, ống hút &amp; nhựa ngoài máy RVM — Quét QR, nhập mã 4 số tại thùng, tích điểm xanh ngay.</p>
+  </header>
+
+  <main class="container">
+    <!-- Bảng thống kê -->
+    <section class="stats">
+      <div class="stat-box">
+        <div class="stat-val" id="totalItems">1,248</div>
+        <div class="stat-lbl">Ly &amp; ống hút</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="totalKg">18.7 kg</div>
+        <div class="stat-lbl">Nhựa tái chế</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="myPoints">0</div>
+        <div class="stat-lbl">Điểm của bạn</div>
+      </div>
+    </section>
+
+    <!-- Check-in nhanh bằng mã 4 số -->
+    <section class="card">
+      <h2>1. Check-in bỏ nhựa (Mã 4 số)</h2>
+      <label for="station">Chọn điểm thu gom</label>
+      <select id="station">
+        <option value="Sảnh A - Sai Gon Campus">Sảnh A - Sai Gon Campus (Điện Biên Phủ)</option>
+        <option value="Căn tin Khu E - Thu Duc Campus">Căn tin Khu E - Thu Duc Campus (Khu CNC)</option>
+        <option value="Sảnh U - Ung Van Khiem">Sảnh U - Ung Van Khiem Campus</option>
+      </select>
+
+      <label for="plasticType">Loại rác nhựa (không nhận ở máy RVM)</label>
+      <select id="plasticType">
+        <option value="Ly nhựa PP/PS">Ly nhựa trà sữa / cà phê (PP, PS)</option>
+        <option value="Ống hút &amp; nắp nhựa">Ống hút &amp; nắp nhựa</option>
+        <option value="Hộp nhựa đựng thức ăn">Hộp nhựa đựng cơm / đồ ăn</option>
+      </select>
+
+      <label for="qty">Số lượng món</label>
+      <input type="number" id="qty" min="1" max="50" value="1" />
+
+      <label for="binCode">Mã 4 số ghi trên bảng tại thùng</label>
+      <input type="text" id="binCode" maxlength="4" placeholder="Nhập 4 chữ số (VD: 2026)" />
+      <div class="hint">Mã demo để thử nghiệm: <strong>2026</strong>, <strong>1234</strong> hoặc <strong>8888</strong>.</div>
+
+      <button onclick="handleCheckIn()">Xác nhận Check-in &amp; Cộng điểm</button>
+      <div id="checkInMsg" class="msg"></div>
+    </section>
+
+    <!-- Tính dấu chân nhựa -->
+    <section class="card">
+      <h2>2. Tính dấu chân nhựa hàng năm</h2>
+      <label for="weeklyCups">Số ly nước nhựa + ống hút bạn dùng mỗi tuần: <strong id="cupVal">5</strong> ly</label>
+      <input type="range" id="weeklyCups" min="0" max="25" value="5" style="width:100%;" oninput="updateCalc()" />
+      <div class="calc-result" id="calcOutput"></div>
+    </section>
+
+    <!-- Điểm thu gom -->
+    <section class="card">
+      <h2>3. Điểm đặt thùng HUTECH Upcycle</h2>
+      <div class="point">
+        <div>
+          <h3>Sảnh A - Sai Gon Campus</h3>
+          <p>475A Điện Biên Phủ • Nhận ly nhựa, ống hút, hộp nhựa sạch</p>
+        </div>
+        <span class="badge">Còn trống</span>
+      </div>
+      <div class="point">
+        <div>
+          <h3>Căn tin Khu E - Thu Duc Campus</h3>
+          <p>Khu Công nghệ cao TP.HCM • Gần quầy nước tầng trệt</p>
+        </div>
+        <span class="badge">Còn trống</span>
+      </div>
+      <div class="point">
+        <div>
+          <h3>Sảnh U - Ung Van Khiem Campus</h3>
+          <p>31/36 Ung Văn Khiêm • Kế bên khu vực thang máy</p>
+        </div>
+        <span class="badge">Còn trống</span>
+      </div>
+    </section>
+
+    <!-- Lịch sử Check-in gần đây -->
+    <section class="card">
+      <h2>4. Lịch sử Check-in trên thiết bị này</h2>
+      <ul class="history-list" id="historyList">
+        <li>Chưa có lượt check-in nào. Hãy thử nhập mã 2026 ở trên nhé!</li>
+      </ul>
+    </section>
+
+    <footer>HUTECH Upcycle Hub • Dự án sinh viên tái chế nhựa cộng đồng</footer>
+  </main>
+
+  <script>
+    const VALID_CODES = ["2026", "1234", "8888"];
+    let state = JSON.parse(localStorage.getItem("hutechUpcycleState")) || {
+      totalItems: 1248,
+      myPoints: 0,
+      history: []
+    };
+
+    function renderState() {
+      document.getElementById("totalItems").textContent = state.totalItems.toLocaleString("vi-VN");
+      document.getElementById("totalKg").textContent = (state.totalItems * 0.015).toFixed(1) + " kg";
+      document.getElementById("myPoints").textContent = state.myPoints;
+
+      const list = document.getElementById("historyList");
+      if (state.history.length === 0) {
+        list.innerHTML = "<li>Chưa có lượt check-in nào. Hãy thử nhập mã 2026 ở trên nhé!</li>";
+      } else {
+        list.innerHTML = state.history.slice(0, 5).map(item => `<li>${item}</li>`).join("");
+      }
+    }
+
+    function handleCheckIn() {
+      const station = document.getElementById("station").value;
+      const type = document.getElementById("plasticType").value;
+      const qty = parseInt(document.getElementById("qty").value, 10) || 1;
+      const code = document.getElementById("binCode").value.trim();
+      const msg = document.getElementById("checkInMsg");
+
+      if (!VALID_CODES.includes(code)) {
+        msg.className = "msg err";
+        msg.textContent = "Mã 4 số chưa đúng. Vui lòng xem mã ghi trên bảng tại thùng (hoặc dùng mã thử 2026).";
+        return;
+      }
+
+      const earned = qty * 10;
+      state.totalItems += qty;
+      state.myPoints += earned;
+      const time = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+      state.history.unshift(`[${time}] +${earned} điểm • ${qty} ${type} tại ${station}`);
+      localStorage.setItem("hutechUpcycleState", JSON.stringify(state));
+
+      msg.className = "msg ok";
+      msg.textContent = `Check-in thành công! Bạn được cộng +${earned} điểm xanh cho ${qty} món rác nhựa.`;
+      document.getElementById("binCode").value = "";
+      renderState();
+    }
+
+    function updateCalc() {
+      const weekly = parseInt(document.getElementById("weeklyCups").value, 10);
+      document.getElementById("cupVal").textContent = weekly;
+      const yearly = weekly * 52;
+      const kg = (yearly * 0.015).toFixed(1);
+      document.getElementById("calcOutput").innerHTML =
+        `Ước tính mỗi năm bạn thải khoảng <strong>${yearly} ly/ống hút</strong> (~<strong>${kg} kg nhựa</strong>). ` +
+        `Chỉ cần bỏ vào thùng HUTECH Upcycle, toàn bộ lượng nhựa này sẽ được ép tái chế thay vì chôn lấp.`;
+    }
+
+    renderState();
+    updateCalc();
+  </script>
+</body>
+</html>
